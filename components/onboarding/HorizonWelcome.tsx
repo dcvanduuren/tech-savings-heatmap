@@ -149,11 +149,11 @@ export function HorizonWelcome({
                 {/* Minimal Horizontal Glass Pill Bar (Integrated Action Button) */}
                 <form
                     onSubmit={handleSubmit}
-                    className={`mt-10 w-full max-w-3xl transition-all duration-1000 delay-150 ease-out ${
+                    className={`mt-10 w-full sm:w-auto max-w-full flex justify-center transition-all duration-1000 delay-150 ease-out ${
                         isReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                     }`}
                 >
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center rounded-2xl sm:rounded-full bg-slate-950/40 border border-white/[0.14] backdrop-blur-2xl p-1.5 pl-2 sm:pl-3 gap-1 sm:gap-2 shadow-[0_20px_60px_rgba(0,0,0,0.65)] hover:border-white/25 transition-all">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center rounded-2xl sm:rounded-full bg-slate-950/40 border border-white/[0.14] backdrop-blur-2xl p-1.5 pl-3 sm:pl-3.5 pr-1.5 gap-1.5 sm:gap-2 shadow-[0_20px_60px_rgba(0,0,0,0.65)] hover:border-white/25 transition-all w-full max-w-sm sm:max-w-none sm:w-fit">
                         {/* Seniority */}
                         <GlassSelect<LevelId>
                             value={level}
@@ -193,7 +193,7 @@ export function HorizonWelcome({
                         {/* Primary Soft White Explore Button — Nestled Inside Pill */}
                         <button
                             type="submit"
-                            className="rounded-xl sm:rounded-full bg-white hover:bg-blue-50 px-6 py-2.5 text-xs font-semibold tracking-wider uppercase text-slate-950 shadow-[0_0_20px_rgba(255,255,255,0.35)] hover:shadow-[0_0_30px_rgba(255,255,255,0.65)] transition-all shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ml-auto sm:ml-0"
+                            className="rounded-xl sm:rounded-full bg-white hover:bg-blue-50 px-5 py-2.5 text-xs font-semibold tracking-wider uppercase text-slate-950 shadow-[0_0_20px_rgba(255,255,255,0.35)] hover:shadow-[0_0_30px_rgba(255,255,255,0.65)] transition-all shrink-0 cursor-pointer flex items-center justify-center gap-1.5"
                         >
                             <span>Explore</span>
                             <span className="text-sm font-bold leading-none">&rarr;</span>
