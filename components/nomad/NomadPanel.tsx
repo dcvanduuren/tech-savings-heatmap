@@ -1,7 +1,12 @@
-import React from 'react';
-import { MOCK_CITIES } from '../../data/mockCities';
+import React, { useMemo } from 'react';
+import { EUROPE_CITIES } from '../../data/europeCities';
+import { CityData } from '../../types/city';
+import { formatEuroRange } from '../../utils/formatRange';
+import { GlassCitySelect } from '../ui/GlassCitySelect';
 
 export type NomadPanelProps = {
+    cities?: CityData[];
+    roleKey?: string;
     isNomadMode: boolean;
     setIsNomadMode: (mode: boolean) => void;
     arbitrageMode: 'work' | 'home';
@@ -11,45 +16,75 @@ export type NomadPanelProps = {
 };
 
 export function NomadPanel({
+    cities = EUROPE_CITIES,
+    roleKey = 'average_average',
     isNomadMode,
     setIsNomadMode,
     arbitrageMode,
     setArbitrageMode,
     arbitrationCityId,
-    setArbitrationCityId
+    setArbitrationCityId,
 }: NomadPanelProps) {
-    return (
-        <div className="w-full flex-shrink-0 space-y-6">
-            <h2 className="text-xl font-sans font-bold text-slate-800 border-b border-black/10 pb-2">Arbitrage Config</h2>
+    const sortedCities = useMemo(
+        () => [...cities].sort((a, b) => a.name.localeCompare(b.name)),
+        [cities]
+    );
+    const anchor = useMemo(
+        () => cities.find((c) => c.name === arbitrationCityId),
+        [cities, arbitrationCityId]
+    );
 
-            <div className="space-y-6">
+    return (
+        <div className="w-full flex-shrink-0 space-y-4 text-slate-100">
+            <div className="space-y-4">
                 {/* Go Nomad Toggle */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] border border-white/10 p-3.5">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Go Nomad</h3>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Unlock geographic arbitrage.</p>
+                        <h3 className="text-xs font-medium text-white">Geo-Arbitrage Mode</h3>
+                        <p className="text-[11px] text-white/50 mt-0.5">
+                            Earn in one hub, live in another.
+                        </p>
                     </div>
                     <button
+                        type="button"
                         onClick={() => setIsNomadMode(!isNomadMode)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${isNomadMode ? 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.4)]' : 'bg-slate-300/50'}`}
+                        className={`relative inline-flex h-5 w-10 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none cursor-pointer ${
+                            isNomadMode
+                                ? 'bg-blue-400 shadow-[0_0_16px_rgba(147,197,253,0.55)]'
+                                : 'bg-white/15'
+                        }`}
                     >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isNomadMode ? 'translate-x-6' : 'translate-x-1'}`} />
+                        <span
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                                isNomadMode ? 'translate-x-5' : 'translate-x-1'
+                            }`}
+                        />
                     </button>
                 </div>
 
                 {isNomadMode && (
-                    <div className="space-y-4 pt-2">
+                    <div className="space-y-3.5 pt-1">
                         {/* Segmented Control */}
-                        <div className="flex rounded-xl bg-white/40 border border-white/50 p-1">
+                        <div className="flex rounded-xl bg-black/30 border border-white/10 p-1">
                             <button
+                                type="button"
                                 onClick={() => setArbitrageMode('work')}
-                                className={`flex-1 rounded-lg py-2 text-[11px] uppercase tracking-wider font-bold transition-all ${arbitrageMode === 'work' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`flex-1 rounded-lg py-1.5 text-[11px] font-medium transition-all cursor-pointer ${
+                                    arbitrageMode === 'work'
+                                        ? 'bg-white/15 text-white border border-white/20 shadow-sm'
+                                        : 'text-white/50 hover:text-white/80'
+                                }`}
                             >
                                 Work Base
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setArbitrageMode('home')}
-                                className={`flex-1 rounded-lg py-2 text-[11px] uppercase tracking-wider font-bold transition-all ${arbitrageMode === 'home' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`flex-1 rounded-lg py-1.5 text-[11px] font-medium transition-all cursor-pointer ${
+                                    arbitrageMode === 'home'
+                                        ? 'bg-white/15 text-white border border-white/20 shadow-sm'
+                                        : 'text-white/50 hover:text-white/80'
+                                }`}
                             >
                                 Home Base
                             </button>
@@ -57,35 +92,38 @@ export function NomadPanel({
 
                         {/* City Selector */}
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                                {arbitrageMode === 'work' ? 'Income Source City' : 'Living Base City'}
+                            <label className="block text-[10px] uppercase tracking-wider text-white/50 mb-1.5">
+                                {arbitrageMode === 'work' ? 'Remote Income Source' : 'Living Base'}
                             </label>
-                            <div className="relative">
-                                <select
-                                    value={arbitrationCityId}
-                                    onChange={(e) => setArbitrationCityId(e.target.value)}
-                                    className="w-full appearance-none bg-white/40 border border-white/50 rounded-lg px-4 py-3 font-sans font-medium text-slate-900 focus:outline-none focus:bg-white/60 focus:border-orange-400 transition-all cursor-pointer pr-10"
-                                >
-                                    <option value="">None (Default Baseline)</option>
-                                    {MOCK_CITIES.map(c => (
-                                        <option key={c.name} value={c.name}>{c.name}</option>
-                                    ))}
-                                </select>
-                                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-                                        <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
-                                    </svg>
-                                </div>
-                            </div>
+                            <GlassCitySelect
+                                value={arbitrationCityId}
+                                onChange={setArbitrationCityId}
+                                cities={sortedCities}
+                                allowGlobal={true}
+                                globalLabel="None (Default Baseline)"
+                                variant="box"
+                                menuWidth={300}
+                                ariaLabel={arbitrageMode === 'work' ? 'Remote Income Source' : 'Living Base'}
+                            />
                         </div>
 
-                        {/* Explanation Typography */}
-                        {arbitrationCityId && (
-                            <div className="bg-orange-500/5 rounded-xl p-4 border border-orange-500/20">
-                                <p className="text-xs font-medium text-orange-800 leading-relaxed">
+                        {anchor && (
+                            <div className="rounded-xl bg-blue-400/[0.08] p-3 border border-blue-300/20">
+                                <p className="text-[11px] text-blue-100/85 leading-relaxed">
                                     {arbitrageMode === 'work'
-                                        ? `Showing how much you keep if you earn ${arbitrationCityId}'s actual salary (€${MOCK_CITIES.find(c => c.name === arbitrationCityId)?.salaryNet.toLocaleString()} net) but pay local expenses.`
-                                        : `Showing how much you keep if you pay ${arbitrationCityId}'s actual expenses (€${((MOCK_CITIES.find(c => c.name === arbitrationCityId)?.rent ?? 0) + (MOCK_CITIES.find(c => c.name === arbitrationCityId)?.living ?? 0)).toLocaleString()} total) but earn local salaries.`}
+                                        ? `City glows reflect earning ${anchor.name}'s net pay (${formatEuroRange(
+                                              anchor.salaryNetRange?.[roleKey] ?? anchor.salaryNetRange?.['average_average'],
+                                              anchor.salaryNet[roleKey] ?? anchor.salaryNet['average_average'],
+                                              { compact: true }
+                                          )}/mo) while paying local rent & living costs.`
+                                        : `City glows reflect paying ${anchor.name}'s living costs (${formatEuroRange(
+                                              [
+                                                  anchor.rentRange[0] + anchor.livingRange[0],
+                                                  anchor.rentRange[1] + anchor.livingRange[1],
+                                              ],
+                                              anchor.rent + anchor.living,
+                                              { compact: true }
+                                          )}/mo) while earning local salaries.`}
                                 </p>
                             </div>
                         )}

@@ -1,14 +1,24 @@
-export function AboutOverlay({ isOpen, onClose, onOpenMethodology }: { isOpen: boolean; onClose: () => void; onOpenMethodology: () => void }) {
+export function AboutOverlay({
+    isOpen,
+    onClose,
+    onOpenMethodology,
+}: {
+    isOpen: boolean;
+    onClose: () => void;
+    onOpenMethodology: () => void;
+}) {
     return (
         <div
-            className={`fixed inset-0 z-50 flex flex-col bg-white/40 backdrop-blur-2xl overflow-y-auto transition-all duration-500 ease-in-out selection:bg-orange-500/30 selection:text-slate-900 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'}`}
+            className={`fixed inset-0 z-50 flex flex-col bg-[#030712]/80 backdrop-blur-2xl overflow-y-auto transition-all duration-500 ease-in-out selection:bg-blue-400/30 selection:text-white ${
+                isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
+            }`}
         >
             <div className="flex-1 flex items-center justify-center p-6 min-h-screen">
                 <div className="w-full max-w-lg py-8">
-                    {/* Back Link - Styled as a subtle text link above the card */}
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="group inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 transition-colors mb-4 cursor-pointer"
+                        className="group inline-flex items-center gap-2 text-xs font-medium text-white/55 hover:text-white transition-colors mb-4 cursor-pointer"
                     >
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -16,55 +26,66 @@ export function AboutOverlay({ isOpen, onClose, onOpenMethodology }: { isOpen: b
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
-                            strokeWidth={2}
+                            strokeWidth={1.75}
                         >
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
-                        BACK TO MAP
+                        Back to Globe
                     </button>
 
-                    {/* The Lifted Acrylic Card UI */}
-                    <div className="bg-white/[0.25] backdrop-blur-[12px] border text-slate-900 border-white/60 shadow-[0_32px_64px_rgba(0,0,0,0.15)] rounded-none p-6 md:p-8 space-y-8 relative overflow-hidden">
-
-                        {/* Sleek Touch of Orange Glow */}
-                        <div className="absolute top-[-20%] right-[-10%] w-64 h-64 bg-orange-500/15 blur-[64px] rounded-full pointer-events-none mix-blend-multiply" />
-
-                        <div className="space-y-3 relative z-10">
-                            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 drop-shadow-sm">
-                                Expanding Your Possibilities
+                    <div className="rounded-3xl bg-white/[0.05] backdrop-blur-2xl border border-white/[0.14] text-white shadow-[0_32px_90px_rgba(0,0,0,0.75)] p-7 md:p-9 space-y-6 relative overflow-hidden">
+                        <div className="space-y-2 relative z-10">
+                            <span className="text-[11px] uppercase tracking-[0.22em] text-blue-200/80">
+                                About kept.
+                            </span>
+                            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
+                                Global Purchasing Power, Without False Precision
                             </h1>
                         </div>
 
-                        <section className="space-y-3 relative z-10">
-                            <h2 className="text-[10px] font-bold uppercase tracking-widest text-orange-500 drop-shadow-sm">The Mission</h2>
-                            <p className="text-sm leading-relaxed text-slate-700">
-                                I built <span className="text-slate-900 font-semibold">kept.</span> to empower people to understand their options and gain financial freedom through geographic mobility. Currently, Kept focuses on the tech industry, helping you visualize your salary and understand what relocating to a new city could mean for your life design.
+                        <section className="space-y-2 relative z-10">
+                            <h2 className="text-[11px] font-medium uppercase tracking-wider text-blue-200/80">
+                                The Mission
+                            </h2>
+                            <p className="text-sm leading-relaxed text-white/75">
+                                <span className="text-white font-medium">kept.</span> helps engineers, designers, and
+                                product builders discover where their skills let them keep the most across{' '}
+                                <span className="text-white font-medium">200 global tech hubs</span>. Headline gross
+                                salaries hide massive differences in progressive taxes, state/provincial levies, expat
+                                tax regimes, and local rent.
                             </p>
                         </section>
 
-                        <section className="space-y-3 relative z-10">
-                            <h2 className="text-[10px] font-bold uppercase tracking-widest text-orange-500 drop-shadow-sm">What's Next</h2>
-                            <p className="text-sm leading-relaxed text-slate-700">
-                                I am currently working on integrating real datasets and APIs to pull live data. Soon more.
+                        <section className="space-y-2 relative z-10">
+                            <h2 className="text-[11px] font-medium uppercase tracking-wider text-blue-200/80">
+                                200 Hubs, Sleeper Underdogs &amp; Ballpark Ranges
+                            </h2>
+                            <p className="text-sm leading-relaxed text-white/75">
+                                Coverage spans 41 European hubs plus 159 cities across North America, Asia-Pacific, the
+                                Middle East, Eurasia, Latin America, and Africa—including unexpected sleeper hubs where
+                                low taxes and affordable housing outperform famous Tier-1 cities. Instead of pretending
+                                single-euro precision exists, we model realistic P25–P75 ballpark ranges.
                             </p>
                         </section>
 
-                        {/* Transparent Data Disclaimer trigger */}
-                        <section className="pt-8 border-t border-slate-300/50 relative z-10 flex flex-col items-start gap-4">
+                        <section className="pt-5 border-t border-white/10 relative z-10 flex flex-col items-start gap-4">
                             <div>
-                                <h2 className="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-2">Radical Transparency</h2>
-                                <p className="text-slate-500 leading-relaxed text-sm">
-                                    We believe in open data. Read exactly how we calculate your European tech savings, our LLM baseline approximations, and how the Bayesian Flywheel corrects them.
+                                <h2 className="text-[11px] font-medium uppercase tracking-wider text-white/60 mb-1">
+                                    Open Methodology
+                                </h2>
+                                <p className="text-white/55 leading-relaxed text-xs">
+                                    Read how our 62-country tax engine, ballpark range bands, and expat/tech-zone perks
+                                    are calculated.
                                 </p>
                             </div>
                             <button
+                                type="button"
                                 onClick={onOpenMethodology}
-                                className="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 shadow-sm px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-all focus:outline-none"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 px-4 py-2.5 text-xs font-medium transition-all cursor-pointer"
                             >
-                                Read Open Data Methodology
+                                Read Methodology &rarr;
                             </button>
                         </section>
-
                     </div>
                 </div>
             </div>

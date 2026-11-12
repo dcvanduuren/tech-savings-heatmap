@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
 import { CityData } from '../types/city';
+import { computeKeptRange } from '../data/europeCities';
+import { roundBallpark } from '../utils/formatRange';
 
 /**
  * useArbitrage Hook
- * 
- * Handles 'Work' vs 'Home' baselines, Anchor City selection, and 'Composite Savings' math.
+ *
+ * Handles 'Work' vs 'Home' baselines, Anchor City selection, and 'Composite Savings' ballpark range math.
  * Transforms the static city data into composite 'Adjusted' profiles based on the Nomad Mode setup.
  */
 export function useArbitrage(initialCities: CityData[], roleKey: string) {
@@ -13,34 +15,60 @@ export function useArbitrage(initialCities: CityData[], roleKey: string) {
     const [arbitrationCityId, setArbitrationCityId] = useState<string>('');
 
     const adjustedCities = useMemo(() => {
-        // If Nomad Mode is off, return standard fetched cities
-        if (!isNomadMode || !arbitrationCityId) return initialCities.map(c => ({ ...c, isArbitrageBase: false }));
+        if (!isNomadMode || !arbitrationCityId) {
+            return initialCities;
+        }
 
-        const anchorCity = initialCities.find(c => c.name === arbitrationCityId);
-        if (!anchorCity) return initialCities.map(c => ({ ...c, isArbitrageBase: false }));
+        const anchorCity = initialCities.find((c) => c.name === arbitrationCityId);
+        if (!anchorCity) {
+            return initialCities;
+        }
 
-        return initialCities.map(candidate => {
+        const anchorNetRange = anchorCity.salaryNetRange?.[roleKey] ?? [
+            roundBallpark(anchorCity.salaryNet[roleKey] * 0.85),
+            roundBallpark(anchorCity.salaryNet[roleKey] * 1.15),
+        ];
+
+        return initialCities.map((candidate) => {
             const isAnchor = candidate.name === anchorCity.name;
+            const candNetRange = candidate.salaryNetRange?.[roleKey] ?? [
+                roundBallpark(candidate.salaryNet[roleKey] * 0.85),
+                roundBallpark(candidate.salaryNet[roleKey] * 1.15),
+            ];
 
             if (arbitrageMode === 'work') {
                 // Work Baseline (Geo-Arbitrage): Earning from Anchor, living in Candidate
-                const compositeSavings = anchorCity.salaryNet[roleKey] - candidate.rent - candidate.living;
+                const compositeRange = computeKeptRange(
+                    anchorNetRange,
+                    candidate.rentRange,
+                    candidate.livingRange
+                );
+                const compositeMid = roundBallpark((compositeRange[0] + compositeRange[1]) / 2);
 
-                // Keep the JSONB objects intact, but overwrite the active key for the map's current view
                 return {
                     ...candidate,
-                    savings: { ...candidate.savings, [roleKey]: compositeSavings },
-                    isArbitrageBase: isAnchor
+                    savings: { ...candidate.savings, [roleKey]: compositeMid },
+                    savingsRange: { ...candidate.savingsRange, [roleKey]: compositeRange },
+                    isArbitrageBase: isAnchor,
                 };
             } else {
                 // Home Baseline (Digital Nomad): Earning from Candidate, living in Anchor
-                const compositeSavings = candidate.salaryNet[roleKey] - anchorCity.rent - anchorCity.living;
+                const compositeRange = computeKeptRange(
+                    candNetRange,
+                    anchorCity.rentRange,
+                    anchorCity.livingRange
+                );
+                const compositeMid = roundBallpark((compositeRange[0] + compositeRange[1]) / 2);
+
                 return {
                     ...candidate,
                     rent: anchorCity.rent,
+                    rentRange: anchorCity.rentRange,
                     living: anchorCity.living,
-                    savings: { ...candidate.savings, [roleKey]: compositeSavings },
-                    isArbitrageBase: isAnchor
+                    livingRange: anchorCity.livingRange,
+                    savings: { ...candidate.savings, [roleKey]: compositeMid },
+                    savingsRange: { ...candidate.savingsRange, [roleKey]: compositeRange },
+                    isArbitrageBase: isAnchor,
                 };
             }
         });
@@ -53,6 +81,6 @@ export function useArbitrage(initialCities: CityData[], roleKey: string) {
         setArbitrageMode,
         arbitrationCityId,
         setArbitrationCityId,
-        adjustedCities
+        adjustedCities,
     };
 }

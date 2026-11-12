@@ -1,37 +1,8 @@
 import { HomeClient } from '../components/home/HomeClient';
-import { supabase } from '../utils/supabase';
-import { CityData } from '../types/city';
-import { getBlendedCityData } from '../utils/dataBlending';
+import { EUROPE_CITIES } from '../data/europeCities';
 
-export const revalidate = 3600; // Cache for 1 hour
-
-export default async function Page() {
-  let initialCities: CityData[] = [];
-
-  try {
-    const { data: cityData } = await supabase.from('cities').select('*');
-    const { data: subData } = await supabase.from('user_submissions').select('*');
-
-    if (cityData) {
-      initialCities = cityData.map((row: any) => {
-        const city: CityData = {
-          name: row.name,
-          lat: row.lat,
-          lng: row.lng,
-          salaryGross: row.salaries_gross || {},
-          salaryNet: row.salaries_net || {},
-          rent: row.rent,
-          living: row.living,
-          savings: row.savings || {},
-          sunshine: row.sunshine
-        };
-
-        return (subData && subData.length > 0) ? getBlendedCityData(city, subData) : city;
-      });
-    }
-  } catch (err) {
-    // Graceful silent fallback per Clean House mandate
-  }
-
-  return <HomeClient initialCities={initialCities} />;
+export default function Page() {
+  // Deterministic 2026 global 200-hub dataset with ballpark market ranges (data/europeCities.ts).
+  // Community submissions via Supabase are reserved for a future release.
+  return <HomeClient initialCities={EUROPE_CITIES} />;
 }

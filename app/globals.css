@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #020617;
+  --foreground: #f8fafc;
 }
 
 @theme inline {
@@ -19,19 +19,55 @@ body {
 }
 
 @keyframes glow-pulse {
-
   0%,
   100% {
-    opacity: 0.8;
+    opacity: 0.75;
     transform: scale(1);
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
 }
 
 .animate-glow-pulse {
   animation: glow-pulse 3s ease-in-out infinite;
+}
+
+/* Organic living respiration for celestial city orb lights */
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.93);
+    opacity: 0.82;
+  }
+
+  50% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+}
+
+.animate-orb-breathe {
+  animation: orb-breathe 4.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Custom sleek dark scrollbar for glassmorphic sidebars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(191, 219, 254, 0.45);
 }
