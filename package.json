@@ -6,7 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "export:data": "tsx scripts/exportCities.ts && tsx scripts/exportCsv.ts"
   },
   "dependencies": {
@@ -21,8 +24,9 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10.0.1",
-    "eslint-config-next": "^0.2.4",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.1.6",
+    "prettier": "^3.5.3",
     "tailwindcss": "^4",
     "tsx": "^4.19.0",
     "typescript": "^5"

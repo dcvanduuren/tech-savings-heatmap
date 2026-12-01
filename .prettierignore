@@ -1,0 +1,6 @@
+.next/
+node_modules/
+exports/
+public/textures/
+package-lock.json
+docs/MATH_AND_THRESHOLDS.md

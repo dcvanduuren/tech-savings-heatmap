@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
 import { useCallback, useEffect, useMemo, useState, useRef, memo } from 'react';
-import { getDistance } from '../../utils/geometry';
-import { useArbitrage } from '../../hooks/useArbitrage';
-import { useMapScale, FilterState, MacroRegionKey } from '../../hooks/useMapScale';
-import { formatEuroRange, roundBallpark } from '../../utils/formatRange';
+import { getDistance } from '@/utils/geometry';
+import { useArbitrage } from '@/hooks/useArbitrage';
+import { useMapScale, FilterState, MacroRegionKey } from '@/hooks/useMapScale';
+import { formatEuroRange, roundBallpark } from '@/utils/formatRange';
 
 import { EarthGlobe } from './EarthGlobe';
-import { FiltersWindow } from '../filters/FiltersWindow';
-import { NomadPanel } from '../nomad/NomadPanel';
-import { ArbitrageModal } from '../nomad/ArbitrageModal';
-import { Accordion } from '../ui/Accordion';
-import { GlassSelect } from '../ui/GlassSelect';
-import { GlassCitySelect } from '../ui/GlassCitySelect';
+import { FiltersWindow } from '@/components/filters/FiltersWindow';
+import { NomadPanel } from '@/components/nomad/NomadPanel';
+import { ArbitrageModal } from '@/components/nomad/ArbitrageModal';
+import { Accordion } from '@/components/ui/Accordion';
+import { GlassSelect } from '@/components/ui/GlassSelect';
+import { GlassCitySelect } from '@/components/ui/GlassCitySelect';
 import {
   CityData,
   UserProfile,
@@ -24,9 +24,9 @@ import {
   MACRO_REGION_LABELS,
   MAP_SESSION_STORAGE_KEY,
   getMacroRegion,
-} from '../../types/city';
-import { buildEuropeCities, getCityProfile, computeKeptRange } from '../../data/europeCities';
-import { calculateTax } from '../../data/taxRules';
+} from '@/types/city';
+import { buildEuropeCities, getCityProfile, computeKeptRange } from '@/data/europeCities';
+import { calculateTax } from '@/data/taxRules';
 
 const EUROPE_CENTER = { lng: 11.5, lat: 49.5 };
 
@@ -37,8 +37,6 @@ type MapViewProps = {
   launchMode?: 'fresh' | 'resume';
   launchVersion?: number;
   onUpdateProfile?: (profile: UserProfile) => void;
-  onResetProfile?: () => void;
-  entryCityQuery?: string;
   initialCenter?: { lng: number; lat: number };
   onOpenAbout?: () => void;
 };
@@ -53,7 +51,9 @@ const MapView = memo(function MapView({
   initialCenter: entryCenter,
   onOpenAbout,
 }: MapViewProps) {
-  const [activeCenter, setActiveCenter] = useState<{ lng: number; lat: number } | undefined>(entryCenter);
+  const [activeCenter, setActiveCenter] = useState<{ lng: number; lat: number } | undefined>(
+    entryCenter
+  );
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(true);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -64,11 +64,15 @@ const MapView = memo(function MapView({
   }, []);
 
   // --- GLOBAL ROLE & TAX STATE ---
-  const [selectedRole, setSelectedRole] = useState<string>(userProfile?.role ?? 'software_engineer');
+  const [selectedRole, setSelectedRole] = useState<string>(
+    userProfile?.role ?? 'software_engineer'
+  );
   const [selectedLevel, setSelectedLevel] = useState<string>(userProfile?.level ?? 'senior');
   const [household, setHousehold] = useState<HouseholdStatus>(userProfile?.household ?? 'single');
   const [lifestyle, setLifestyle] = useState<LifestyleMode>(userProfile?.lifestyle ?? 'citizen');
-  const [applyExpatPerk, setApplyExpatPerk] = useState<boolean>(userProfile?.applyExpatPerk ?? false);
+  const [applyExpatPerk, setApplyExpatPerk] = useState<boolean>(
+    userProfile?.applyExpatPerk ?? false
+  );
   const [customGrossAnnual, setCustomGrossAnnual] = useState<number | null>(
     userProfile?.customGrossAnnual ?? null
   );
@@ -107,10 +111,13 @@ const MapView = memo(function MapView({
     (patch: Partial<UserProfile>) => {
       if (!onUpdateProfile) return;
       const next: UserProfile = {
-        role: (patch.role ?? (selectedRole === 'average' ? 'software_engineer' : selectedRole)) as RoleId,
+        role: (patch.role ??
+          (selectedRole === 'average' ? 'software_engineer' : selectedRole)) as RoleId,
         level: (patch.level ?? (selectedLevel === 'average' ? 'senior' : selectedLevel)) as LevelId,
         baselineCity:
-          patch.baselineCity !== undefined ? patch.baselineCity : (userProfile?.baselineCity ?? 'Amsterdam'),
+          patch.baselineCity !== undefined
+            ? patch.baselineCity
+            : (userProfile?.baselineCity ?? 'Amsterdam'),
         household: patch.household ?? household,
         lifestyle: patch.lifestyle ?? lifestyle,
         applyExpatPerk: patch.applyExpatPerk ?? applyExpatPerk,
@@ -119,7 +126,16 @@ const MapView = memo(function MapView({
       };
       onUpdateProfile(next);
     },
-    [onUpdateProfile, selectedRole, selectedLevel, userProfile, household, lifestyle, applyExpatPerk, customGrossAnnual]
+    [
+      onUpdateProfile,
+      selectedRole,
+      selectedLevel,
+      userProfile,
+      household,
+      lifestyle,
+      applyExpatPerk,
+      customGrossAnnual,
+    ]
   );
 
   // Dynamically recompute city dataset when lifestyle, household status, expat perks, or custom baseline salary change
@@ -136,9 +152,15 @@ const MapView = memo(function MapView({
       if (profile) {
         const grossLo = customGrossAnnual * 0.92;
         const grossHi = customGrossAnnual * 1.08;
-        const taxMid = calculateTax(customGrossAnnual, profile.countryCode, applyExpatPerk, household, {
-          region: profile.taxRegion,
-        });
+        const taxMid = calculateTax(
+          customGrossAnnual,
+          profile.countryCode,
+          applyExpatPerk,
+          household,
+          {
+            region: profile.taxRegion,
+          }
+        );
         const taxLo = calculateTax(grossLo, profile.countryCode, applyExpatPerk, household, {
           region: profile.taxRegion,
         });
@@ -204,7 +226,15 @@ const MapView = memo(function MapView({
     }
 
     return base;
-  }, [initialCities, applyExpatPerk, household, lifestyle, customGrossAnnual, userProfile?.baselineCity, roleKey]);
+  }, [
+    initialCities,
+    applyExpatPerk,
+    household,
+    lifestyle,
+    customGrossAnnual,
+    userProfile?.baselineCity,
+    roleKey,
+  ]);
 
   // --- CUSTOM HOOKS: Core Logic Extraction ---
   const {
@@ -229,10 +259,8 @@ const MapView = memo(function MapView({
     setFilters,
     updateFilter: rawUpdateFilter,
     toggleRegion,
-    toggleGlobalSleepers,
     setHomeContinent,
     setAllRegions,
-    setRegionPreset,
     clearFilters,
     minSavings,
     maxSavings,
@@ -277,7 +305,11 @@ const MapView = memo(function MapView({
           if (typeof saved.arbitrationCityId === 'string') {
             setArbitrationCityId(saved.arbitrationCityId);
           }
-          if (saved.activeCenter && typeof saved.activeCenter.lng === 'number' && typeof saved.activeCenter.lat === 'number') {
+          if (
+            saved.activeCenter &&
+            typeof saved.activeCenter.lng === 'number' &&
+            typeof saved.activeCenter.lat === 'number'
+          ) {
             setActiveCenter(saved.activeCenter);
           }
           if (typeof saved.selectedCityName === 'string' && saved.selectedCityName) {
@@ -366,16 +398,6 @@ const MapView = memo(function MapView({
     [rawUpdateFilter]
   );
 
-  const handleSetRegionPreset = useCallback(
-    (preset: 'europe_only' | 'worldwide' | 'no_north_america') => {
-      setRegionPreset(preset);
-      if (preset === 'europe_only' || preset === 'no_north_america') {
-        setActiveCenter(EUROPE_CENTER);
-      }
-    },
-    [setRegionPreset]
-  );
-
   // Keep selectedCity synced if tax/role/scope parameters change while modal is open
   useEffect(() => {
     if (!selectedCity) return;
@@ -412,27 +434,6 @@ const MapView = memo(function MapView({
       .sort((a, b) => (b.savings[roleKey] ?? 0) - (a.savings[roleKey] ?? 0))
       .slice(0, 5);
   }, [visibleCities, roleKey]);
-
-  const sortedAllCities = useMemo(() => {
-    return [...initialCities].sort((a, b) => a.name.localeCompare(b.name));
-  }, [initialCities]);
-
-  const scopeSummaryText = useMemo(() => {
-    const activeRegionKeys = (Object.keys(filters.includedRegions) as MacroRegionKey[]).filter(
-      (k) => filters.includedRegions[k]
-    );
-    if (activeRegionKeys.length === 6) {
-      return `Worldwide Glow (${visibleCities.length} hubs)`;
-    }
-    if (activeRegionKeys.length === 1) {
-      const singleLabel = MACRO_REGION_LABELS[activeRegionKeys[0]];
-      return `${singleLabel} Glow (${visibleCities.length}) · ${clickableCities.length} Clickable`;
-    }
-    if (activeRegionKeys.length === 0) {
-      return `No Active Glow · ${clickableCities.length} Clickable`;
-    }
-    return `${activeRegionKeys.length} Continents Glow (${visibleCities.length}) · ${clickableCities.length} Clickable`;
-  }, [filters.includedRegions, visibleCities.length, clickableCities.length]);
 
   const activeLifestyleMeta = LIFESTYLE_LABELS[lifestyle] ?? LIFESTYLE_LABELS.citizen;
 
@@ -503,7 +504,9 @@ const MapView = memo(function MapView({
       {isOnboarded && (
         <div
           className={`absolute top-8 right-8 bottom-8 w-84 z-40 flex flex-col gap-5 rounded-3xl bg-slate-950/25 backdrop-blur-md border border-white/[0.12] text-white shadow-[0_24px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] pointer-events-auto overflow-y-auto custom-scrollbar p-6 transition-all duration-300 origin-right ${
-            isMenuOpen ? 'translate-x-0 opacity-100 scale-100' : 'translate-x-12 opacity-0 pointer-events-none scale-95'
+            isMenuOpen
+              ? 'translate-x-0 opacity-100 scale-100'
+              : 'translate-x-12 opacity-0 pointer-events-none scale-95'
           }`}
         >
           {/* Header Row */}
@@ -548,7 +551,9 @@ const MapView = memo(function MapView({
 
             {/* Baseline Hub Row */}
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] px-4 py-2.5 flex items-center justify-between gap-3">
-              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">Baseline</span>
+              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">
+                Baseline
+              </span>
               <GlassCitySelect
                 value={baselineCity?.name ?? ''}
                 onChange={(nextName) => {
@@ -569,7 +574,9 @@ const MapView = memo(function MapView({
 
             {/* Role Row */}
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] px-4 py-2.5 flex items-center justify-between gap-3">
-              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">Role</span>
+              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">
+                Role
+              </span>
               <GlassSelect
                 value={selectedRole}
                 onChange={(val) => {
@@ -593,7 +600,9 @@ const MapView = memo(function MapView({
 
             {/* Experience Row */}
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] px-4 py-2.5 flex items-center justify-between gap-3">
-              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">Seniority</span>
+              <span className="text-[11px] uppercase tracking-wider text-white/55 shrink-0">
+                Seniority
+              </span>
               <GlassSelect
                 value={selectedLevel}
                 onChange={(val) => {
@@ -685,8 +694,8 @@ const MapView = memo(function MapView({
                       {lifestyle === 'monk'
                         ? '-25% living · outer rent'
                         : lifestyle === 'baller'
-                        ? '+40% living · prime central'
-                        : 'standard benchmark'}
+                          ? '+40% living · prime central'
+                          : 'standard benchmark'}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
@@ -842,21 +851,14 @@ const MapView = memo(function MapView({
         filters={filters}
         updateFilter={handleUpdateFilter}
         toggleRegion={toggleRegion}
-        toggleGlobalSleepers={toggleGlobalSleepers}
         onResetToHomeContinent={() => setHomeContinent(homeMacroRegion)}
         onSetAllRegions={setAllRegions}
         homeContinentName={MACRO_REGION_LABELS[homeMacroRegion]}
-        setRegionPreset={handleSetRegionPreset}
         clearFilters={() => clearFilters(homeMacroRegion)}
         visibleCount={visibleCities.length}
         totalCount={adjustedCities.length}
         isNomadMode={isNomadMode}
         arbitrageMode={arbitrageMode}
-        household={household}
-        onHouseholdChange={(nextHousehold) => {
-          setHousehold(nextHousehold);
-          emitProfileChange({ household: nextHousehold });
-        }}
         applyExpatPerk={applyExpatPerk}
         onToggleExpatPerk={(nextVal) => {
           setApplyExpatPerk(nextVal);

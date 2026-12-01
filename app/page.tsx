@@ -1,5 +1,5 @@
-import { HomeClient } from '../components/home/HomeClient';
-import { EUROPE_CITIES } from '../data/europeCities';
+import { HomeClient } from '@/components/home/HomeClient';
+import { EUROPE_CITIES } from '@/data/europeCities';
 
 export default function Page() {
   // Deterministic 2026 global 200-hub dataset with ballpark market ranges (data/europeCities.ts).
