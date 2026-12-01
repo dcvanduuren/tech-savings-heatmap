@@ -1,56 +1,21 @@
-# Copilot Instructions for Tech Savings Heatmap
+# Repository Instructions for `tech-savings-heatmap` ("kept.")
 
-## Project Overview
+## Architecture Overview
 
-- This is a Next.js app (app directory structure) visualizing tech salary, rent, and savings data across European cities.
-- The main UI is a map-based heatmap, with city data and color-coded savings.
-- Map rendering uses `@vis.gl/react-mapbox` (MapView.tsx), with dynamic color scaling for savings.
+- **Next.js 16 App Router** (`app/page.tsx` -> `components/home/HomeClient.tsx` -> dynamically imported `components/map/MapView.tsx`).
+- **3D Globe:** Custom Three.js globe in `components/map/EarthGlobe.tsx` with helpers in `components/map/globe/` (`geometry.ts`, `shaders.ts`, `CityMarker.tsx`) and static textures/GeoJSON under `public/textures/`. No Mapbox or Supabase runtime dependencies exist.
+- **200-Hub Dataset:** `data/cities.ts` (`CITY_PROFILES`, `buildCities`, `GLOBAL_CITIES`) models P25–P75 ballpark monthly ranges in EUR across 5 roles × 4 seniority levels, 3 lifestyle modes (`monk`, `citizen`, `baller`), and 3 household statuses.
+- **Tax Engine:** `data/tax/` (`index.ts`, `types.ts`, `fx.ts`, `expatPerks.ts`, `helpers.ts`, `countries/{europe,americas,apac,mea}.ts`) models 62 countries plus sub-national regions (US states, Canadian provinces, Swiss cantons, Spanish/Italian regions) and 24 expat/tech-park tax regimes.
+- **Math & Visual Spec:** See `docs/MATH_AND_THRESHOLDS.md` before changing purchasing power, sleeper selection, lifestyle multipliers, or inverted S-curve orb glow logic.
 
-## Key Files & Structure
+## Conventions
 
-- `app/page.tsx`: Main entry, handles search, city selection, and dynamic map loading.
-- `app/MapView.tsx`: Map rendering, city markers, color logic, and mock data.
-- `app/layout.tsx`: Global font setup, layout, and metadata.
-- `globals.css`: Global styles.
-
-## Data & Patterns
-
-- City data is mocked in `MapView.tsx` (array of objects with name, lat/lng, savings, salary, rent, living).
-- Color scaling for savings uses HSL interpolation (see `getDynamicColors`).
-- Mapbox API is used for geocoding (search in `page.tsx`), with access token from `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`.
-- Dynamic import disables SSR for map component (`dynamic(() => import('./MapView'), { ssr: false })`).
-
-## Developer Workflows
-
-- Start dev server: `npm run dev` (see README.md).
-- Edit main UI in `app/page.tsx` and map logic in `app/MapView.tsx`.
-- No custom build/test scripts beyond Next.js defaults.
-
-## Conventions & Integration
-
-- Uses Next.js app directory, not pages directory.
-- Font setup via `next/font/google` in layout.
-- Mapbox integration: API token required in `.env` as `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`.
-- All map logic and city data are client-side ("use client" directive).
-
-## Examples
-
-- To add a new city: update `MOCK_CITIES` in `MapView.tsx`.
-- To change color logic: edit `getDynamicColors` in `MapView.tsx`.
-- To modify search: update geocoding logic in `page.tsx`.
-
-## External Dependencies
-
-- `@vis.gl/react-mapbox` for map rendering.
-- `mapbox-gl` for map styles.
-- `next/font` for font optimization.
-
-## Useful References
-
-- [app/page.tsx](app/page.tsx): Search, city selection, map loading.
-- [app/MapView.tsx](app/MapView.tsx): Map logic, city data, color scaling.
-- [README.md](README.md): Dev server instructions.
-
----
-
-**If unclear or incomplete, ask for feedback on specific workflows, conventions, or integration points.**
+- Use the `@/` path alias for cross-directory imports (avoid `../../` parent climbs).
+- Keep all UI currency outputs rounded to clean ballpark increments via `utils/formatRange.ts` (`roundBallpark`, `formatEuroRange`, `formatCostRange`, `formatDeltaRange`).
+- Keep `data/cities.ts` and `data/tax/` deterministic and covered by unit tests in `tests/`.
+- Run formatting, linting, typechecking, and tests before finishing changes:
+  - `npm run format:check`
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm test`
+  - `npm run build`
