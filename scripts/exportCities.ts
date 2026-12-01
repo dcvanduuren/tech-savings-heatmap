@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { CITY_PROFILES } from '@/data/europeCities';
+import { CITY_PROFILES } from '@/data/cities';
 
 const output = CITY_PROFILES.map((c) => ({
   id: c.id,

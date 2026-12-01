@@ -8,7 +8,8 @@ import {
   MacroRegion,
   MACRO_REGION_LABELS,
   getMacroRegion,
-} from '../../types/city';
+} from '@/types/city';
+import { useGlassDropdown } from '@/hooks/useGlassDropdown';
 
 export type GlassCityItem = {
   name: string;
@@ -55,11 +56,17 @@ export function GlassCitySelect({
   ariaLabel,
   disabled = false,
 }: GlassCitySelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const handleOpen = useCallback(() => setSearchQuery(''), []);
+
+  const { isOpen, setIsOpen, coords, triggerRef, menuRef, toggleOpen } = useGlassDropdown({
+    menuWidth,
+    align,
+    flipThreshold: 340,
+    disabled,
+    onOpen: handleOpen,
+  });
 
   const selectedCity = useMemo(() => {
     return cities.find((c) => c.name.toLowerCase() === value.toLowerCase());
@@ -71,59 +78,6 @@ export function GlassCitySelect({
     return value;
   }, [value, selectedCity, allowGlobal, globalLabel, placeholder]);
 
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    openUp: boolean;
-  } | null>(null);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const effectiveWidth = Math.max(rect.width, menuWidth);
-
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const openUp = spaceBelow < 340 && spaceAbove > spaceBelow;
-
-    let leftPos = align === 'right' ? rect.right - effectiveWidth : rect.left;
-    if (leftPos + effectiveWidth > window.innerWidth - 12) {
-      leftPos = window.innerWidth - effectiveWidth - 12;
-    }
-    if (leftPos < 12) {
-      leftPos = 12;
-    }
-
-    if (openUp) {
-      setCoords({
-        bottom: window.innerHeight - rect.top + 6,
-        left: leftPos,
-        width: effectiveWidth,
-        openUp: true,
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left: leftPos,
-        width: effectiveWidth,
-        openUp: false,
-      });
-    }
-  }, [menuWidth, align]);
-
-  const toggleOpen = () => {
-    if (disabled) return;
-    if (!isOpen) {
-      updatePosition();
-      setSearchQuery('');
-      setIsOpen(true);
-    } else {
-      setIsOpen(false);
-    }
-  };
-
   // Auto-focus search input when opened
   useEffect(() => {
     if (isOpen) {
@@ -133,44 +87,6 @@ export function GlassCitySelect({
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
-
-  // Close on click outside & window resize
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleMouseDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    const handleReposition = () => {
-      updatePosition();
-    };
-
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('touchstart', handleMouseDown);
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('resize', handleReposition);
-    window.addEventListener('scroll', handleReposition, true);
-
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('touchstart', handleMouseDown);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('resize', handleReposition);
-      window.removeEventListener('scroll', handleReposition, true);
-    };
-  }, [isOpen, updatePosition]);
 
   // Filter cities by search query
   const filteredCities = useMemo(() => {

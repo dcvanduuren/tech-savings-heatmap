@@ -1,8 +1,8 @@
 import { HomeClient } from '@/components/home/HomeClient';
-import { EUROPE_CITIES } from '@/data/europeCities';
+import { GLOBAL_CITIES } from '@/data/cities';
 
 export default function Page() {
-  // Deterministic 2026 global 200-hub dataset with ballpark market ranges (data/europeCities.ts).
+  // Deterministic 2026 global 200-hub dataset with ballpark market ranges (data/cities.ts).
   // Community submissions via Supabase are reserved for a future release.
-  return <HomeClient initialCities={EUROPE_CITIES} />;
+  return <HomeClient initialCities={GLOBAL_CITIES} />;
 }

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { CityData } from '@/types/city';
-import { computeKeptRange } from '@/data/europeCities';
+import { computeKeptRange } from '@/data/cities';
 import { roundBallpark } from '@/utils/formatRange';
 
 /**

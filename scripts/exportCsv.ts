@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { CITY_PROFILES } from '@/data/europeCities';
+import { CITY_PROFILES } from '@/data/cities';
 
 const headers = [
   'ID',

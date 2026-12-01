@@ -1,12 +1,12 @@
 /**
- * Backwards-compatible facade over the 2026 tax engine in `data/taxRules.ts`.
+ * Backwards-compatible facade over the 2026 tax engine in `data/tax/`.
  *
  * Older call-sites work with MONTHLY gross and a city NAME. These helpers resolve the
  * city to its country/tax region and delegate to `calculateTax`.
  * New code should call `calculateTax` directly.
  */
-import { calculateTax, TaxResult } from '@/data/taxRules';
-import { getCityProfile } from '@/data/europeCities';
+import { calculateTax, TaxResult } from '@/data/tax';
+import { getCityProfile } from '@/data/cities';
 import type { HouseholdStatus } from '@/types/city';
 
 export type TaxBreakdownItem = {

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
+import { useGlassDropdown } from '@/hooks/useGlassDropdown';
 
 export type GlassSelectOption<T extends string = string> = {
   value: T;
@@ -36,103 +37,16 @@ export function GlassSelect<T extends string = string>({
   ariaLabel,
   disabled = false,
 }: GlassSelectProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
+  const { isOpen, setIsOpen, coords, triggerRef, menuRef, toggleOpen } = useGlassDropdown({
+    menuWidth,
+    minWidth: 210,
+    align,
+    flipThreshold: 240,
+    disabled,
+  });
 
   const selectedOption = options.find((opt) => opt.value === value);
-
-  const [coords, setCoords] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-    width: number;
-    openUp: boolean;
-  } | null>(null);
-
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const effectiveWidth = menuWidth || Math.max(rect.width, 210);
-
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const openUp = spaceBelow < 240 && spaceAbove > spaceBelow;
-
-    let leftPos = align === 'right' ? rect.right - effectiveWidth : rect.left;
-    // Keep within viewport padding
-    if (leftPos + effectiveWidth > window.innerWidth - 12) {
-      leftPos = window.innerWidth - effectiveWidth - 12;
-    }
-    if (leftPos < 12) {
-      leftPos = 12;
-    }
-
-    if (openUp) {
-      setCoords({
-        bottom: window.innerHeight - rect.top + 6,
-        left: leftPos,
-        width: effectiveWidth,
-        openUp: true,
-      });
-    } else {
-      setCoords({
-        top: rect.bottom + 6,
-        left: leftPos,
-        width: effectiveWidth,
-        openUp: false,
-      });
-    }
-  }, [menuWidth, align]);
-
-  const toggleOpen = () => {
-    if (disabled) return;
-    if (!isOpen) {
-      updatePosition();
-      setIsOpen(true);
-    } else {
-      setIsOpen(false);
-    }
-  };
-
-  // Close on click outside & window events
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleMouseDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    const handleReposition = () => {
-      updatePosition();
-    };
-
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('touchstart', handleMouseDown);
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('resize', handleReposition);
-    window.addEventListener('scroll', handleReposition, true);
-
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('touchstart', handleMouseDown);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('resize', handleReposition);
-      window.removeEventListener('scroll', handleReposition, true);
-    };
-  }, [isOpen, updatePosition]);
 
   // Keyboard navigation within list
   const handleListKeyDown = (e: React.KeyboardEvent) => {

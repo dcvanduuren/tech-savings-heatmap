@@ -12,7 +12,7 @@ import {
   USER_PROFILE_STORAGE_KEY,
   MAP_SESSION_STORAGE_KEY,
 } from '@/types/city';
-import { CITY_PROFILES } from '@/data/europeCities';
+import { CITY_PROFILES } from '@/data/cities';
 import { GlassSelect, GlassSelectOption } from '@/components/ui/GlassSelect';
 import { GlassCitySelect } from '@/components/ui/GlassCitySelect';
 

@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildEuropeCities,
+  buildCities,
   CITY_PROFILES,
   computeKeptRange,
-  EUROPE_CITIES,
+  GLOBAL_CITIES,
   getCityProfile,
-} from '@/data/europeCities';
-import { COUNTRY_TAX_META } from '@/data/taxRules';
+} from '@/data/cities';
+import { COUNTRY_TAX_META } from '@/data/tax';
 import { roundBallpark } from '@/utils/formatRange';
 
 describe('city dataset integrity', () => {
   it('contains 200 unique global city profiles with valid coordinates and positive baselines', () => {
     expect(CITY_PROFILES.length).toBe(200);
-    expect(EUROPE_CITIES.length).toBe(200);
+    expect(GLOBAL_CITIES.length).toBe(200);
 
     const ids = new Set<string>();
     const names = new Set<string>();
@@ -54,9 +54,9 @@ describe('computeKeptRange & lifestyle/tax build options', () => {
   });
 
   it('scales rent and living costs across monk, citizen, and baller lifestyles', () => {
-    const monk = buildEuropeCities({ lifestyle: 'monk' }).find((c) => c.id === 'berlin')!;
-    const citizen = buildEuropeCities({ lifestyle: 'citizen' }).find((c) => c.id === 'berlin')!;
-    const baller = buildEuropeCities({ lifestyle: 'baller' }).find((c) => c.id === 'berlin')!;
+    const monk = buildCities({ lifestyle: 'monk' }).find((c) => c.id === 'berlin')!;
+    const citizen = buildCities({ lifestyle: 'citizen' }).find((c) => c.id === 'berlin')!;
+    const baller = buildCities({ lifestyle: 'baller' }).find((c) => c.id === 'berlin')!;
 
     expect(monk.living).toBeLessThan(citizen.living);
     expect(citizen.living).toBeLessThan(baller.living);
@@ -68,9 +68,9 @@ describe('computeKeptRange & lifestyle/tax build options', () => {
   });
 
   it('applies expat perks and household status during city builds', () => {
-    const baseline = buildEuropeCities({ applyExpatPerk: false, householdStatus: 'single' });
-    const withPerk = buildEuropeCities({ applyExpatPerk: true, householdStatus: 'single' });
-    const married = buildEuropeCities({ applyExpatPerk: false, householdStatus: 'married' });
+    const baseline = buildCities({ applyExpatPerk: false, householdStatus: 'single' });
+    const withPerk = buildCities({ applyExpatPerk: true, householdStatus: 'single' });
+    const married = buildCities({ applyExpatPerk: false, householdStatus: 'married' });
 
     const amsBase = baseline.find((c) => c.id === 'amsterdam')!;
     const amsPerk = withPerk.find((c) => c.id === 'amsterdam')!;

@@ -54,10 +54,9 @@ export function DataMethodologyOverlay({
                 </h2>
                 <p className="text-xs leading-relaxed text-white/65">
                   Compensation and housing costs vary within every city. Instead of showing exact
-                  last digits, every hub in{' '}
-                  <code className="text-blue-200">data/europeCities.ts</code> models a realistic
-                  P25–P75 market band for Gross Pay, 1BR Rent (inner suburb to prime center), and
-                  Monthly Living Costs, rounded to clean ballpark increments.
+                  last digits, every hub in <code className="text-blue-200">data/cities.ts</code>{' '}
+                  models a realistic P25–P75 market band for Gross Pay, 1BR Rent (inner suburb to
+                  prime center), and Monthly Living Costs, rounded to clean ballpark increments.
                 </p>
               </section>
 
@@ -67,8 +66,8 @@ export function DataMethodologyOverlay({
                 </h2>
                 <p className="text-xs leading-relaxed text-white/65">
                   Every city maps to a statutory calculator in{' '}
-                  <code className="text-blue-200">data/taxRules.ts</code> covering 62 countries, US
-                  state income taxes (0% in WA/TX/FL/TN/NV/NH vs CA/NY), Canadian provinces, Swiss
+                  <code className="text-blue-200">data/tax/</code> covering 62 countries, US state
+                  income taxes (0% in WA/TX/FL/TN/NV/NH vs CA/NY), Canadian provinces, Swiss
                   cantons, social security caps, and 24 inbound expat or tech-park tax regimes.
                 </p>
               </section>

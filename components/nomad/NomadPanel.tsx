@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { EUROPE_CITIES } from '@/data/europeCities';
+import { GLOBAL_CITIES } from '@/data/cities';
 import { CityData } from '@/types/city';
 import { formatEuroRange } from '@/utils/formatRange';
 import { GlassCitySelect } from '@/components/ui/GlassCitySelect';
@@ -16,7 +16,7 @@ export type NomadPanelProps = {
 };
 
 export function NomadPanel({
-  cities = EUROPE_CITIES,
+  cities = GLOBAL_CITIES,
   roleKey = 'average_average',
   isNomadMode,
   setIsNomadMode,

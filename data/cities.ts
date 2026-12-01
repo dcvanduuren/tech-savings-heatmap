@@ -27,7 +27,7 @@ import {
   RoleId,
   RoleKey,
 } from '@/types/city';
-import { calculateTax, getExpatPerk, COUNTRY_TAX_META } from '@/data/taxRules';
+import { calculateTax, getExpatPerk, COUNTRY_TAX_META } from '@/data/tax';
 import { roundBallpark } from '@/utils/formatRange';
 
 // ─── Model parameters ───────────────────────────────────────────────────────
@@ -3327,7 +3327,7 @@ export function buildCityData(profile: CityProfile, opts: CityBuildOptions = {})
   };
 }
 
-export function buildEuropeCities(opts: CityBuildOptions = {}): CityData[] {
+export function buildCities(opts: CityBuildOptions = {}): CityData[] {
   return CITY_PROFILES.map((p) => buildCityData(p, opts));
 }
 
@@ -3337,4 +3337,4 @@ export function getCityProfile(nameOrId: string): CityProfile | undefined {
 }
 
 /** Default 200-city global dataset: single, no expat perk, ballpark ranges. */
-export const EUROPE_CITIES: CityData[] = buildEuropeCities();
+export const GLOBAL_CITIES: CityData[] = buildCities();

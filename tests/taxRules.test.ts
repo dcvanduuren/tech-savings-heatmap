@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateTax, COUNTRY_TAX_META, getExpatPerk } from '@/data/taxRules';
-import { CITY_PROFILES } from '@/data/europeCities';
+import { calculateTax, COUNTRY_TAX_META, getExpatPerk } from '@/data/tax';
+import { CITY_PROFILES } from '@/data/cities';
 import type { CountryCode } from '@/types/city';
 
 describe('calculateTax', () => {

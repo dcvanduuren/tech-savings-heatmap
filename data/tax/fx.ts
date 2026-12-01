@@ -1,0 +1,33 @@
+import type { CurrencyCode } from '@/types/city';
+
+/** Static 2026 FX baseline (EUR -> local currency). */
+export const FX_EUR_TO_LOCAL: Record<CurrencyCode, number> = {
+  EUR: 1,
+  GBP: 0.86,
+  CHF: 0.93,
+  SEK: 11.0,
+  DKK: 7.46,
+  NOK: 11.7,
+  PLN: 4.25,
+  CZK: 24.6,
+  HUF: 395,
+  RON: 5.06,
+  RSD: 117.2,
+  USD: 1.08,
+  CAD: 1.48,
+  AUD: 1.65,
+  NZD: 1.78,
+  SGD: 1.45,
+  HKD: 8.42,
+  JPY: 162,
+  KRW: 1470,
+  TWD: 34.5,
+  CNY: 7.8,
+  INR: 90.5,
+  AED: 3.97,
+  SAR: 4.05,
+  ILS: 3.95,
+  BRL: 6.1,
+  MXN: 21.5,
+  ZAR: 19.6,
+};
