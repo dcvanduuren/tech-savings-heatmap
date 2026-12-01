@@ -17,7 +17,7 @@ const output = CITY_PROFILES.map((c) => ({
     sleeperPurchasingPowerTag: c.underdogTag || null,
 }));
 
-fs.writeFileSync('public/cities_dataset.json', JSON.stringify(output, null, 2), 'utf-8');
-fs.writeFileSync('cities_dataset.json', JSON.stringify(output, null, 2), 'utf-8');
+fs.mkdirSync('exports', { recursive: true });
+fs.writeFileSync('exports/cities_dataset.json', JSON.stringify(output, null, 2), 'utf-8');
 
 console.log(`Exported ${output.length} cities successfully.`);

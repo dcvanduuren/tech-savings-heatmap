@@ -39,7 +39,7 @@ const rows = CITY_PROFILES.map((c) => {
 });
 
 const csv = [headers.join(','), ...rows].join('\n');
-fs.writeFileSync('public/cities_dataset.csv', csv, 'utf-8');
-fs.writeFileSync('cities_dataset.csv', csv, 'utf-8');
+fs.mkdirSync('exports', { recursive: true });
+fs.writeFileSync('exports/cities_dataset.csv', csv, 'utf-8');
 
 console.log('Exported CSV successfully.');
